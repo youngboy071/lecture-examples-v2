@@ -1,7 +1,9 @@
 package com.growmighty.lectures.firstday.tangledmonolith.homework;
 
+import com.growmighty.lectures.firstday.tangledmonolith.cart.Cart;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -24,15 +26,31 @@ class CartAggregateTest {
     @DisplayName("새 상품을 담으면 항목이 하나 추가된다")
     void 새_상품을_담으면_항목이_추가된다() {
         // given: 빈 장바구니
+        Cart cart = Cart.create(1L);
+
         // when : addItem(1L, 2)
+        cart.addItem(1L, 2);
+
+        // then : 항목갯수 1개
+        assertThat(cart.getItems()).hasSize(1);
+
         // then : 항목 1개, 수량 2
-        fail("TODO: 테스트를 작성하세요");
+        assertThat(cart.getItems().get(0).getQuantity()).isEqualTo(2);
     }
 
     @Test
     @DisplayName("같은 상품을 다시 담으면 새 항목이 아니라 수량이 합쳐진다")
     void 같은_상품을_담으면_수량이_합쳐진다() {
-        fail("TODO: 테스트를 작성하세요");
+        // given: 빈 장바구니
+        Cart cart = Cart.create(1L);
+
+        // when : addItem(1L, 2)
+        cart.addItem(1L, 2);
+
+        // when : addItem(1L, 2)
+        cart.addItem(1L, 3);
+
+
     }
 
     @Test

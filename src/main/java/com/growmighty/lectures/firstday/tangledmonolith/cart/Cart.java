@@ -6,7 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Entity
 @Table(name = "carts")
@@ -29,13 +31,44 @@ public class Cart {
         return cart;
     }
 
-    public void addItem(CartItem item) {
-        this.items.add(item);
+    public void addItem(Long productId, int quantity) {
+        Optional<CartItem> existing = items.stream()
+                .filter(item -> item.isSameProduct(productId))
+                .findFirst();
 
-        if (item.getCart() != this) {
-            item.assignCart(this);
+        if (existing.isPresent()) {
+            CartItem item = existing.get();
+            item.addQuantity(quantity);
+            return;
         }
+
+        CartItem newItem = CartItem.create(productId, quantity);
+        newItem.assignCart(this);
+        items.add(newItem);
     }
+
+    public void changeQuantity(Long productId, int quantity) {
+        CartItem item = findItem(productId);
+        item.changeQuantity(quantity);
+    }
+
+    public void removeItem(Long productId) {
+        CartItem item = findItem(productId);
+        items.remove(item);
+    }
+
+    public List<CartItem> getItems() {
+        return Collections.unmodifiableList(items);   // 바깥에서 add/remove 못하게
+    }
+
+    private CartItem findItem(Long productId) {
+        return items.stream()
+                .filter(item -> item.isSameProduct(productId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "장바구니에 없는 상품입니다. productId=" + productId));
+    }
+
 
     public void clear() {
         this.items.clear();
