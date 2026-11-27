@@ -5,7 +5,6 @@ import com.growmighty.lectures.firstday.product.application.dto.RegisterProductC
 import com.growmighty.lectures.firstday.product.domain.Product;
 import com.growmighty.lectures.firstday.product.domain.ProductRepository;
 import com.growmighty.lectures.firstday.common.exception.EntityNotFoundException;
-import com.growmighty.lectures.firstday.seller.application.SellerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +15,9 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
-    private final SellerService sellerService;
 
     @Transactional
     public ProductInfo register(RegisterProductCommand command) {
-        sellerService.validateSellable(command.sellerId());
         Product product = Product.register(
                 command.sellerId(), command.name(), command.price(), command.stockQuantity(), command.description());
         return ProductInfo.from(productRepository.save(product));
