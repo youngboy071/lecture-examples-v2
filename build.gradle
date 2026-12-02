@@ -41,7 +41,23 @@ subprojects {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 
+    // 윈도우 한국어판은 javac 기본 인코딩이 MS949 라서 UTF-8 소스의 한글이 깨진다.
+    // Boot 플러그인을 쓰지 않는 모듈(common)에도 적용되도록 여기서 일괄 지정한다.
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
     tasks.named('test') {
         useJUnitPlatform()
+    }
+}
+
+// ── [k8s 전환] Boot 플러그인이 적용된 모듈(=실행 가능한 서비스)의
+//    부트 jar 파일명을 app.jar 로 통일한다. Dockerfile 공용화를 위해.
+subprojects {
+    plugins.withId('org.springframework.boot') {
+        tasks.named('bootJar') {
+            archiveFileName = 'app.jar'
+        }
     }
 }
